@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Skydive-4T macOS Live Control Sandbox</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; user-select: none; }
+  body { margin: 0; background: #e2e8f0; color: #0f172a; display: flex; height: 100vh; overflow: hidden; }
+  #sidebar { width: 170px; background: #1e293b; color: #f8fafc; padding: 18px 12px; display: flex; flex-direction: column; gap: 14px; }
+  .brand { font-size: 15px; font-weight: 700; color: #38bdf8; padding: 4px 6px 10px; border-bottom: 1px solid #334155; }
+  .nav-btn { padding: 14px 14px; border-radius: 10px; border: 2px solid #475569; background: #334155; color: #f8fafc; font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
+  .nav-btn.active { background: #2563eb; border-color: #93c5fd; }
+  #main { flex: 1; padding: 24px 32px; overflow-y: auto; position: relative; }
+  .card { background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.08); border: 1px solid #cbd5e1; }
+  h1 { margin: 0 0 18px 0; font-size: 24px; }
+  .toolbar { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+  .btn { padding: 12px 24px; border-radius: 9px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: #2563eb; color: white; }
+  .btn-success { background: #16a34a; color: white; }
+  .btn-warning { background: #d97706; color: white; }
+  .btn-outline { background: #f1f5f9; color: #0f172a; border: 2px solid #94a3b8; }
+  .btn-outline.checked { background: #dcfce7; color: #166534; border-color: #16a34a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 16px; }
+  th, td { padding: 14px 16px; border: 1px solid #cbd5e1; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  #th-revenue { cursor: pointer; background: #dbeafe; color: #1e3a8a; }
+  .status-banner { margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: #f0fdf4; border: 1px solid #86efac; color: #166534; font-weight: 600; font-size: 16px; display: none; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: white; width: 520px; border-radius: 14px; padding: 26px; border: 3px solid #2563eb; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+  input[type="text"], textarea { width: 100%; padding: 13px 15px; font-size: 17px; border: 2px solid #94a3b8; border-radius: 9px; outline: none; user-select: text; }
+  input[type="text"]:focus, textarea:focus { border-color: #2563eb; background: #f8fafc; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  #telemetry { position: fixed; right: 20px; bottom: 14px; background: #0f172a; color: #38bdf8; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+  <div id="sidebar">
+    <div class="brand">Skydive-4T Mac</div>
+    <button class="nav-btn active" id="nav-sheets" onclick="switchTab('sheets')">Sheets 表格</button>
+    <button class="nav-btn" id="nav-notes" onclick="switchTab('notes')">Notes 笔记</button>
+    <button class="nav-btn" id="nav-tickets" onclick="switchTab('tickets')">Tracker 工单</button>
+  </div>
+
+  <div id="main">
+    <!-- TAB 1: SHEETS -->
+    <div id="panel-sheets" class="panel active">
+      <div class="card">
+        <h1>Q4 Projects Revenue Spreadsheet</h1>
+        <div class="toolbar">
+          <button id="btn-filter-high" class="btn btn-outline" onclick="toggleFilter()">[ ] Filter High Value (>=100k)</button>
+          <button id="btn-open-export" class="btn btn-primary" onclick="openExportModal()">Export CSV</button>
+          <button id="btn-reset-all" class="btn btn-outline" onclick="resetAll()">Reset</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Owner</th>
+              <th id="th-revenue" onclick="sortRevenue()">Revenue [Click to Sort Desc]</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="export-banner" class="status-banner"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: NOTES -->
+    <div id="panel-notes" class="panel">
+      <div class="card">
+        <h1>Quick Team Notes</h1>
+        <p style="margin: 0 0 10px; color: #475569;">Click the text area below, type your note, and click Save Note.</p>
+        <textarea id="note-input" rows="5" placeholder="Type note content here..."></textarea>
+        <div style="margin-top: 16px; display: flex; gap: 14px;">
+          <button id="btn-save-note" class="btn btn-success" onclick="saveNote()">Save Note</button>
+          <button class="btn btn-outline" onclick="document.getElementById('note-input').value=''">Clear Note</button>
+        </div>
+        <div id="note-banner" class="status-banner"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TICKETS -->
+    <div id="panel-tickets" class="panel">
+      <div class="card">
+        <h1>Issue & Task Tracker</h1>
+        <div style="margin-bottom: 16px;">
+          <label style="display:block; font-weight:600; margin-bottom:6px;">Ticket Title:</label>
+          <input type="text" id="ticket-title" placeholder="Enter ticket title..." />
+        </div>
+        <div style="margin-bottom: 18px; display:flex; gap:12px; align-items:center;">
+          <span style="font-weight:600;">Priority:</span>
+          <button id="pri-low" class="btn btn-outline" onclick="setPri('Low')">Low</button>
+          <button id="pri-high" class="btn btn-outline" onclick="setPri('High')">High</button>
+          <button id="pri-urgent" class="btn btn-outline" onclick="setPri('Urgent')">Urgent</button>
+        </div>
+        <button id="btn-submit-ticket" class="btn btn-warning" onclick="submitTicket()">Submit Ticket</button>
+        <div id="ticket-banner" class="status-banner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="export-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin-top:0;">Export Spreadsheet to CSV</h2>
+      <label style="display:block; margin-bottom:8px; font-weight:600;">File Name:</label>
+      <input type="text" id="export-filename" placeholder="Enter CSV filename (e.g. q4_top.csv)..." />
+      <div style="margin-top: 22px; display:flex; justify-content:flex-end; gap:12px;">
+        <button class="btn btn-outline" onclick="closeExportModal()">Cancel</button>
+        <button id="btn-confirm-export" class="btn btn-success" onclick="confirmExport()">Confirm Export</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="telemetry">STATE: tab=sheets | sorted=false | filter=false | exported=none | note=none</div>
+
+<script>
+  const rawRows = [
+    ["Project Alpha", "Alice", 128500, "Active"],
+    ["Project Beta", "Bob", 64200, "Review"],
+    ["Project Gamma", "Carol", 215900, "Active"],
+    ["Project Delta", "David", 48000, "Pending"],
+    ["Project Omega", "Eve", 184000, "Active"]
+  ];
+  window.appState = {
+    tab: "sheets",
+    sortedDesc: false,
+    filterHigh: false,
+    exportModal: false,
+    exportedFile: "",
+    savedNote: "",
+    ticketPriority: "Low",
+    submittedTicket: ""
+  };
+
+  function updateTelemetry() {
+    const s = window.appState;
+    document.getElementById("telemetry").textContent =
+      `STATE: tab=${s.tab} | sorted=${s.sortedDesc} | filter=${s.filterHigh} | exported=${s.exportedFile || 'none'} | note=${s.savedNote || 'none'} | ticket=${s.submittedTicket || 'none'}(${s.ticketPriority})`;
+    document.title = `SkydiveSandbox [${s.tab}|sort=${s.sortedDesc}|filt=${s.filterHigh}|exp=${s.exportedFile}|note=${s.savedNote}|tkt=${s.submittedTicket}]`;
+  }
+
+  function renderTable() {
+    let rows = [...rawRows];
+    if (window.appState.sortedDesc) rows.sort((a, b) => b[2] - a[2]);
+    if (window.appState.filterHigh) rows = rows.filter(r => r[2] >= 100000);
+    const tb = document.getElementById("table-body");
+    tb.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+    document.getElementById("th-revenue").textContent = window.appState.sortedDesc ? "Revenue (Sorted Desc v)" : "Revenue [Click to Sort Desc]";
+    const fb = document.getElementById("btn-filter-high");
+    fb.textContent = `[${window.appState.filterHigh ? 'X' : ' '}] Filter High Value (>=100k)`;
+    fb.className = "btn btn-outline" + (window.appState.filterHigh ? " checked" : "");
+    updateTelemetry();
+  }
+
+  function switchTab(t) {
+    window.appState.tab = t;
+    window.appState.exportModal = false;
+    document.getElementById("export-modal").style.display = "none";
+    ["sheets", "notes", "tickets"].forEach(k => {
+      document.getElementById("panel-" + k).className = "panel" + (k === t ? " active" : "");
+      document.getElementById("nav-" + k).className = "nav-btn" + (k === t ? " active" : "");
+    });
+    updateTelemetry();
+  }
+  function sortRevenue() { window.appState.sortedDesc = true; renderTable(); }
+  function toggleFilter() { window.appState.filterHigh = !window.appState.filterHigh; renderTable(); }
+  function openExportModal() {
+    window.appState.exportModal = true;
+    document.getElementById("export-modal").style.display = "flex";
+    setTimeout(() => { const el = document.getElementById("export-filename"); if (el) el.focus(); }, 30);
+    updateTelemetry();
+  }
+  function closeExportModal() {
+    window.appState.exportModal = false;
+    document.getElementById("export-modal").style.display = "none";
+    updateTelemetry();
+  }
+  function confirmExport() {
+    let fn = document.getElementById("export-filename").value.trim() || "untitled.csv";
+    if (!fn.toLowerCase().endsWith(".csv")) fn += ".csv";
+    window.appState.exportedFile = fn;
+    closeExportModal();
+    const b = document.getElementById("export-banner");
+    b.style.display = "block";
+    b.textContent = "Successfully Exported: " + fn;
+    updateTelemetry();
+  }
+  function saveNote() {
+    const v = document.getElementById("note-input").value.trim();
+    window.appState.savedNote = v;
+    const btn = document.getElementById("btn-save-note");
+    btn.textContent = "Saved ✓";
+    const b = document.getElementById("note-banner");
+    b.style.display = "block";
+    b.textContent = "✓ TASK COMPLETED — Note Saved Successfully: " + v;
+    updateTelemetry();
+  }
+  function setPri(p) {
+    window.appState.ticketPriority = p;
+    ["Low", "High", "Urgent"].forEach(k => {
+      document.getElementById("pri-" + k.toLowerCase()).className = "btn btn-outline" + (k === p ? " checked" : "");
+    });
+    updateTelemetry();
+  }
+  function submitTicket() {
+    const v = document.getElementById("ticket-title").value.trim();
+    window.appState.submittedTicket = v;
+    const b = document.getElementById("ticket-banner");
+    b.style.display = "block";
+    b.textContent = `Ticket Submitted: [${window.appState.ticketPriority}] ${v}`;
+    updateTelemetry();
+  }
+  function resetAll() {
+    window.appState = { tab: "sheets", sortedDesc: false, filterHigh: false, exportModal: false, exportedFile: "", savedNote: "", ticketPriority: "Low", submittedTicket: "" };
+    document.getElementById("export-filename").value = "";
+    document.getElementById("note-input").value = "";
+    document.getElementById("ticket-title").value = "";
+    ["export-banner", "note-banner", "ticket-banner"].forEach(id => document.getElementById(id).style.display = "none");
+    switchTab("sheets");
+    setPri("Low");
+    renderTable();
+  }
+  setPri("Low");
+  renderTable();
+</script>
+</body>
+</html>

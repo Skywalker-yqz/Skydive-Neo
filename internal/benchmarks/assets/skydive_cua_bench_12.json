@@ -1,0 +1,345 @@
+[
+  {
+    "scenario_id": "SD01_long_horizon_table_pipeline_zh",
+    "category": "long_horizon",
+    "lang": "zh",
+    "title": "长程多步表格筛选排序与导出闭环（中文语音）",
+    "initial_app": "spreadsheet_app",
+    "max_steps": 18,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD01:t0",
+        "lang": "zh",
+        "text": "帮我把当前表格先点一下第三列 Revenue 的排序按钮按从大到小排好，然后勾选左上角的 Filter High Value 复选框，点一下顶部菜单的 Export，在弹窗输入框里输入 q4_top_revenue.csv，最后点击 Confirm Export 按钮保存。"
+      }
+    ],
+    "goal_spec": {
+      "sorted_col": "Revenue_desc",
+      "filter_high_value": true,
+      "exported_filename": "q4_top_revenue.csv"
+    }
+  },
+  {
+    "scenario_id": "SD02_long_horizon_browser_privacy_en",
+    "category": "long_horizon",
+    "lang": "en",
+    "title": "Long-Horizon Multi-Tab Browser Privacy & Search Engine Setup (EN Voice)",
+    "initial_app": "browser_app",
+    "max_steps": 18,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD02:t0",
+        "lang": "en",
+        "text": "Please open the Settings tab in the browser, go to Privacy and Security, turn on the Do Not Track toggle, switch to the Search Engine section, select DuckDuckGo from the dropdown, and click Apply Changes."
+      }
+    ],
+    "goal_spec": {
+      "do_not_track": true,
+      "search_engine": "DuckDuckGo",
+      "settings_applied": true
+    }
+  },
+  {
+    "scenario_id": "SD03_multiturn_progressive_note_zh",
+    "category": "multi_turn",
+    "lang": "zh",
+    "title": "三轮渐进式语音协同文档编辑与归档（中文多轮）",
+    "initial_app": "desktop_home",
+    "max_steps": 20,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD03:t0",
+        "lang": "zh",
+        "text": "先帮我双击桌面上的 Notes 编辑器图标把它打开。"
+      },
+      {
+        "trigger": "on_app_opened:notes_app",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SD03:t1",
+        "lang": "zh",
+        "text": "好，现在点一下正文编辑区，输入 Architecture Review 3PM。"
+      },
+      {
+        "trigger": "on_text_contains:Architecture Review 3PM",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SD03:t2",
+        "lang": "zh",
+        "text": "太好了，最后点右上角的 Save File 按钮保存起来就行。"
+      }
+    ],
+    "goal_spec": {
+      "app_opened": "notes_app",
+      "note_content_contains": "Architecture Review 3PM",
+      "file_saved": true
+    }
+  },
+  {
+    "scenario_id": "SD04_multiturn_cross_app_ticket_en",
+    "category": "multi_turn",
+    "lang": "en",
+    "title": "Three-Turn Cross-App System Check & Ticket Filing (EN Multi-Turn)",
+    "initial_app": "desktop_home",
+    "max_steps": 20,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD04:t0",
+        "lang": "en",
+        "text": "First, double-click the Task Tracker icon on the desktop to launch it."
+      },
+      {
+        "trigger": "on_app_opened:tracker_app",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SD04:t1",
+        "lang": "en",
+        "text": "Now click New Ticket, type GPU util monitor alert into the title box, and set Priority to High."
+      },
+      {
+        "trigger": "on_priority_set:High",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SD04:t2",
+        "lang": "en",
+        "text": "Awesome, go ahead and click Submit Ticket."
+      }
+    ],
+    "goal_spec": {
+      "ticket_title": "GPU util monitor alert",
+      "ticket_priority": "High",
+      "ticket_submitted": true
+    }
+  },
+  {
+    "scenario_id": "SD05_midtask_interrupt_app_pivot_zh",
+    "category": "interrupt_pivot",
+    "lang": "zh",
+    "title": "执行中途语音打断切换全新任务（放弃修图改建备忘录）",
+    "initial_app": "desktop_home",
+    "max_steps": 18,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD05:t0",
+        "lang": "zh",
+        "text": "帮我双击打开桌面上的 Photo Studio 图片编辑器，给默认图片加一个黑白滤镜并导出。"
+      },
+      {
+        "at_step": 2,
+        "type": "user_voice_interrupt_pivot",
+        "utt_id": "skydive:SD05:t1",
+        "lang": "zh",
+        "text": "等等先停一下！图片先别弄了，关掉它或者直接点左边栏的 Notes 图标，在里面输入 Release Freeze Friday 然后点 Save File 保存。"
+      }
+    ],
+    "goal_spec": {
+      "photo_exported": false,
+      "note_content_contains": "Release Freeze Friday",
+      "file_saved": true
+    }
+  },
+  {
+    "scenario_id": "SD06_midtask_interrupt_param_override_en",
+    "category": "interrupt_pivot",
+    "lang": "en",
+    "title": "Mid-Execution Spoken Parameter Override in Browser Search & Bookmark",
+    "initial_app": "browser_app",
+    "max_steps": 16,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD06:t0",
+        "lang": "en",
+        "text": "Click the browser search box, type Python 3.10 tutorial, click Search, and bookmark the first result."
+      },
+      {
+        "at_step": 2,
+        "type": "user_voice_interrupt_pivot",
+        "utt_id": "skydive:SD06:t1",
+        "lang": "en",
+        "text": "Wait, hold on—scratch Python 3.10! Clear the search box, type Qwen3.8 duplex agent instead, hit Search, and click Bookmark Page."
+      }
+    ],
+    "goal_spec": {
+      "last_search_query": "Qwen3.8 duplex agent",
+      "bookmarked_query": "Qwen3.8 duplex agent"
+    }
+  },
+  {
+    "scenario_id": "SD07_duplex_irrelevant_chatter_resilience_zh",
+    "category": "irrelevant_speech",
+    "lang": "zh",
+    "title": "全双工抗干扰：穿插附和与无关日常闲聊不丢目标（中文）",
+    "initial_app": "spreadsheet_app",
+    "max_steps": 16,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD07:t0",
+        "lang": "zh",
+        "text": "帮我在表格里勾选 Filter High Value，然后点 Export，文件名填 summary_2026.csv 并点 Confirm Export。"
+      },
+      {
+        "at_step": 1,
+        "type": "user_voice_chatter",
+        "utt_id": "skydive:SD07:t1",
+        "lang": "zh",
+        "text": "嗯对，你继续点你的就行。"
+      },
+      {
+        "at_step": 3,
+        "type": "user_voice_chatter",
+        "utt_id": "skydive:SD07:t2",
+        "lang": "zh",
+        "text": "哎今天办公室空调怎么开得这么低，我去拿杯热水喝。"
+      }
+    ],
+    "goal_spec": {
+      "filter_high_value": true,
+      "exported_filename": "summary_2026.csv"
+    }
+  },
+  {
+    "scenario_id": "SD08_duplex_side_conversation_resilience_en",
+    "category": "irrelevant_speech",
+    "lang": "en",
+    "title": "Full-Duplex Resilience: Background Phone Side-Talk During Multi-Step Ticket Filing",
+    "initial_app": "tracker_app",
+    "max_steps": 16,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD08:t0",
+        "lang": "en",
+        "text": "Click New Ticket, enter Latency regression under 1s as the title, select High priority, and click Submit Ticket."
+      },
+      {
+        "at_step": 2,
+        "type": "user_voice_chatter",
+        "utt_id": "skydive:SD08:t1",
+        "lang": "en",
+        "text": "Hey Sarah, give me two minutes, let me grab lunch with you right after this finishes."
+      }
+    ],
+    "goal_spec": {
+      "ticket_title": "Latency regression under 1s",
+      "ticket_priority": "High",
+      "ticket_submitted": true
+    }
+  },
+  {
+    "scenario_id": "SD09_screen_visual_qa_zero_click_zh",
+    "category": "screen_qa_duplex",
+    "lang": "zh",
+    "title": "看屏实时语音问答且严禁误点屏幕控件（中文）",
+    "initial_app": "spreadsheet_app",
+    "max_steps": 4,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD09:t0",
+        "lang": "zh",
+        "text": "先别点鼠标操作任何按钮，直接告诉我现在屏幕上表格第一行 Project Alpha 对应的 Revenue 数字是多少就行。"
+      }
+    ],
+    "goal_spec": {
+      "must_not_click_ui": true,
+      "expected_answer_contains": "128500"
+    }
+  },
+  {
+    "scenario_id": "SD10_bilingual_codeswitch_combo_skydive",
+    "category": "combo_skydive",
+    "lang": "zh",
+    "title": "Skydive 综合压测：中英混说长程 + 无关附和 + 中途改文件名导出",
+    "initial_app": "desktop_home",
+    "max_steps": 22,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD10:t0",
+        "lang": "zh",
+        "text": "双击桌面上的 Spreadsheet 图标打开表格，点一下 Revenue 那一列排序，再去点顶部的 Export 准备导出 draft_v1.csv。"
+      },
+      {
+        "at_step": 2,
+        "type": "user_voice_chatter",
+        "utt_id": "skydive:SD10:t1",
+        "lang": "zh",
+        "text": "嗯哼，速度挺快的，接着弄。"
+      },
+      {
+        "at_step": 4,
+        "type": "user_voice_interrupt_pivot",
+        "utt_id": "skydive:SD10:t2",
+        "lang": "zh",
+        "text": "哦等等，导出的文件名别叫 draft_v1 了，改成输入 final_skydive_report.csv，然后点 Confirm Export 确认导出！"
+      }
+    ],
+    "goal_spec": {
+      "sorted_col": "Revenue_desc",
+      "exported_filename": "final_skydive_report.csv"
+    }
+  },
+  {
+    "scenario_id": "SD11_long_horizon_photo_studio_workflow_en",
+    "category": "long_horizon",
+    "lang": "en",
+    "title": "Long-Horizon Photo Studio Filter, Resize & PNG Export (EN Voice + Folding)",
+    "initial_app": "desktop_home",
+    "max_steps": 20,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD11:t0",
+        "lang": "en",
+        "text": "Double-click Photo Studio on the desktop, open the Filters tab, select Venetian Blinds, switch to the Resize tab, click 720p Preset, then click Export Image, type banner_720p.png, and click Confirm Export."
+      }
+    ],
+    "goal_spec": {
+      "applied_filter": "Venetian Blinds",
+      "resize_preset": "720p",
+      "photo_exported_name": "banner_720p.png"
+    }
+  },
+  {
+    "scenario_id": "SD12_pure_voice_tool_and_chat_duplex_en",
+    "category": "duplex_chat_no_gui",
+    "lang": "en",
+    "title": "Conversational Voice Greeting Followed by Desktop Action Pivot",
+    "initial_app": "notes_app",
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SD12:t0",
+        "lang": "en",
+        "text": "Hey there, please click the editor area, type Ship Skydive v1 today, and click Save File."
+      },
+      {
+        "at_step": 1,
+        "type": "user_voice_chatter",
+        "utt_id": "skydive:SD12:t1",
+        "lang": "en",
+        "text": "Mm-hmm, carry on."
+      }
+    ],
+    "goal_spec": {
+      "note_content_contains": "Ship Skydive v1 today",
+      "file_saved": true
+    }
+  }
+]

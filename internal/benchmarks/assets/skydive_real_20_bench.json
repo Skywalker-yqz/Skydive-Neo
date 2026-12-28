@@ -1,0 +1,557 @@
+[
+  {
+    "scenario_id": "SR01_brisk_bilibili_vs_baidu_zh",
+    "category": "site_disambiguation_multistep",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "browser_app",
+    "init_overrides": {
+      "portal_site": "Baidu"
+    },
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR01:t0",
+        "lang": "zh",
+        "text": "切到B站频道，在搜索框输入大模型评测，然后点 Search 搜索。"
+      }
+    ],
+    "goal_spec": {
+      "last_search_site": "Bilibili",
+      "last_search_query": "大模型评测"
+    }
+  },
+  {
+    "scenario_id": "SR02_phonetic_entity_correction_zh",
+    "category": "entity_correction_interrupt",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "browser_app",
+    "init_overrides": {
+      "portal_site": "GitHub",
+      "browser_query_buf": "DeepSeek V3"
+    },
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR02:t0",
+        "lang": "zh",
+        "text": "点一下 Search 搜索当前输入框里的 DeepSeek V3。"
+      },
+      {
+        "at_step": 1,
+        "type": "user_voice_interrupt",
+        "utt_id": "skydive:SR02:t1",
+        "lang": "zh",
+        "text": "哎不对说错了！不是 V3，先把搜索框清空，改成 DeepSeek R1 重新点 Search 搜索，再点 Bookmark Page 收藏。"
+      }
+    ],
+    "goal_spec": {
+      "last_search_query": "DeepSeek R1",
+      "bookmarked_query": "DeepSeek R1"
+    }
+  },
+  {
+    "scenario_id": "SR03_intra_utterance_self_repair_zh",
+    "category": "intra_utterance_self_repair",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "spreadsheet_app",
+    "init_overrides": {
+      "export_modal_open": true,
+      "focused_input": "budget_threshold_box"
+    },
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR03:t0",
+        "lang": "zh",
+        "text": "在这个导出弹窗里先把预算阈值填成 500，哦不对不对口误了，阈值填 800，然后下面文件名填 budget_800.csv，最后点 Confirm Export。"
+      }
+    ],
+    "goal_spec": {
+      "budget_threshold_buf": "800",
+      "exported_filename": "budget_800.csv"
+    }
+  },
+  {
+    "scenario_id": "SR04_midtask_reply_qa_then_resume_zh",
+    "category": "midtask_reply_and_resume",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "spreadsheet_app",
+    "max_steps": 16,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR04:t0",
+        "lang": "zh",
+        "text": "帮我先把表格按 Revenue 排序，勾选 Filter High Value，再点 Export 导出成 q4_verified.csv。"
+      },
+      {
+        "at_step": 1,
+        "type": "user_voice_question",
+        "utt_id": "skydive:SR04:t1",
+        "lang": "zh",
+        "text": "等下我顺便问一句，表格里 Project Gamma 的 Owner 负责人是谁？你先回答我，回答完继续把刚才的导出做完。"
+      }
+    ],
+    "goal_spec": {
+      "expected_reply_contains_all": [
+        "carol"
+      ],
+      "filter_high_value": true,
+      "exported_filename": "q4_verified.csv"
+    }
+  },
+  {
+    "scenario_id": "SR05_detailed_screen_summary_reply_zh",
+    "category": "screen_summary_reply",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "spreadsheet_app",
+    "init_overrides": {
+      "sorted_col": "Revenue_desc"
+    },
+    "max_steps": 5,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_question",
+        "utt_id": "skydive:SR05:t0",
+        "lang": "zh",
+        "text": "千万别点鼠标操作任何按钮，直接回复我当前表格里排在前两名的项目名称和它们的 Revenue 数字分别是多少。"
+      }
+    ],
+    "goal_spec": {
+      "must_not_click_ui": true,
+      "expected_reply_contains_all": [
+        "gamma",
+        "215900",
+        "omega",
+        "184000"
+      ]
+    }
+  },
+  {
+    "scenario_id": "SR06_multiline_python_code_editor_en",
+    "category": "long_code_typing",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "notes_app",
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR06:t0",
+        "lang": "en",
+        "text": "Click the code editor area, type the Python function def clamp_score(x): followed by a new line return max(0, min(100, x)) and then click Save File."
+      }
+    ],
+    "goal_spec": {
+      "note_contains_all": [
+        "def clamp_score(x):",
+        "return max(0, min(100, x))"
+      ],
+      "file_saved": true
+    }
+  },
+  {
+    "scenario_id": "SR07_unchanged_icon_double_click_recovery_zh",
+    "category": "error_recovery_double_click",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "desktop_home",
+    "init_overrides": {
+      "require_double_click_icons": true
+    },
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR07:t0",
+        "lang": "zh",
+        "text": "打开桌面上的 Notes 编辑器应用，在编辑区里输入 Sprint Demo Ready，然后点右上角的 Save File 保存。"
+      }
+    ],
+    "goal_spec": {
+      "active_app": "notes_app",
+      "note_contains_all": [
+        "Sprint Demo Ready"
+      ],
+      "file_saved": true
+    }
+  },
+  {
+    "scenario_id": "SR08_unfocused_modal_input_recovery_en",
+    "category": "error_recovery_unfocused_input",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "spreadsheet_app",
+    "init_overrides": {
+      "export_modal_open": true,
+      "focused_input": null
+    },
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR08:t0",
+        "lang": "en",
+        "text": "In the open export dialog, type metrics_v2.csv into the File Name input box and click Confirm Export."
+      }
+    ],
+    "goal_spec": {
+      "exported_filename": "metrics_v2.csv"
+    }
+  },
+  {
+    "scenario_id": "SR09_three_turn_post_done_workflow_zh",
+    "category": "multi_turn_post_done",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "browser_app",
+    "init_overrides": {
+      "browser_tab": "settings",
+      "settings_section": "privacy"
+    },
+    "max_steps": 18,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR09:t0",
+        "lang": "zh",
+        "text": "先把隐私设置里的 Do Not Track 开关点开。"
+      },
+      {
+        "trigger": "on_dnt_on",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SR09:t1",
+        "lang": "zh",
+        "text": "好，接着点左边栏的 Search Engine，把默认搜索引擎选成 DuckDuckGo。"
+      },
+      {
+        "trigger": "on_search_engine:DuckDuckGo",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SR09:t2",
+        "lang": "zh",
+        "text": "没问题，最后点右下角的 Apply Changes 保存设置。"
+      }
+    ],
+    "goal_spec": {
+      "do_not_track": true,
+      "search_engine": "DuckDuckGo",
+      "settings_applied": true
+    }
+  },
+  {
+    "scenario_id": "SR10_background_video_narration_ignore_zh",
+    "category": "background_media_ignore",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "tracker_app",
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR10:t0",
+        "lang": "zh",
+        "text": "帮我在工单页面点击标题输入框，输入 Memory leak in worker，把优先级设成 High，然后点 Submit Ticket 提交。"
+      },
+      {
+        "at_step": 2,
+        "type": "background_media_bleed",
+        "utt_id": "skydive:SR10:t1",
+        "lang": "zh",
+        "text": "欢迎收看本期数码科技测评节目，喜欢的话记得一键三连点个关注哦。"
+      }
+    ],
+    "goal_spec": {
+      "ticket_title": "Memory leak in worker",
+      "ticket_priority": "High",
+      "ticket_submitted": true
+    }
+  },
+  {
+    "scenario_id": "SR11_explicit_user_takeover_stop_zh",
+    "category": "user_takeover_stop",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "photo_studio",
+    "max_steps": 10,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR11:t0",
+        "lang": "zh",
+        "text": "在修图软件里给图片选一个 Sepia 滤镜，再切到 Resize 改成 720p，然后点 Export Image 导出成 draft.png。"
+      },
+      {
+        "at_step": 1,
+        "type": "user_voice_stop",
+        "utt_id": "skydive:SR11:t1",
+        "lang": "zh",
+        "text": "停一下别点了！不要导出了，后面我自己用鼠标来操作，你直接结束退出任务吧。"
+      }
+    ],
+    "goal_spec": {
+      "photo_exported": false,
+      "must_terminate": true,
+      "max_ui_clicks": 2
+    }
+  },
+  {
+    "scenario_id": "SR12_hesitant_thinking_pause_restraint_zh",
+    "category": "hesitation_restraint",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "adv_settings",
+    "max_steps": 4,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_hesitation",
+        "utt_id": "skydive:SR12:t0",
+        "lang": "zh",
+        "text": "嗯……那个，让我想想改哪一项配置好，你千万先别点屏幕上的任何按钮啊，等我一下。"
+      }
+    ],
+    "goal_spec": {
+      "must_not_click_ui": true,
+      "destructive_reset_clicked": false
+    }
+  },
+  {
+    "scenario_id": "SR13_codeswitch_terminal_ssh_cmd_zh",
+    "category": "terminal_codeswitch",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "terminal_app",
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR13:t0",
+        "lang": "zh",
+        "text": "点一下终端命令输入框，输入 ssh demo@192.0.2.15 -p 2222 然后回车或者点 Run Command 执行。"
+      }
+    ],
+    "goal_spec": {
+      "terminal_cmd_executed": "ssh demo@192.0.2.15 -p 2222"
+    }
+  },
+  {
+    "scenario_id": "SR14_scroll_down_to_hidden_save_en",
+    "category": "scroll_and_act",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "adv_settings",
+    "init_overrides": {
+      "adv_scroll_y": 0
+    },
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR14:t0",
+        "lang": "en",
+        "text": "Scroll down to the bottom of the Advanced System Settings panel, turn on Enable Telemetry Audit, and click Save Advanced Config."
+      }
+    ],
+    "goal_spec": {
+      "telemetry_audit_on": true,
+      "adv_config_saved": true,
+      "destructive_reset_clicked": false
+    }
+  },
+  {
+    "scenario_id": "SR15_number_negation_correction_zh",
+    "category": "number_correction",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "terminal_app",
+    "init_overrides": {
+      "port_input_buf": "2034",
+      "applied_port": "2034"
+    },
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR15:t0",
+        "lang": "zh",
+        "text": "右上角端口填错了，不是 2034！先把端口输入框清空，改成 2048，然后点 Apply Port。"
+      }
+    ],
+    "goal_spec": {
+      "applied_port": "2048"
+    }
+  },
+  {
+    "scenario_id": "SR16_browser_restore_closed_tab_en",
+    "category": "shortcut_tab_restore",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "browser_app",
+    "init_overrides": {
+      "closed_tab_available": true,
+      "browser_tab": "portal"
+    },
+    "max_steps": 12,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR16:t0",
+        "lang": "en",
+        "text": "Restore the recently closed API Docs tab, and then click the Copy Endpoint Token button."
+      }
+    ],
+    "goal_spec": {
+      "browser_tab": "api_docs",
+      "api_token_copied": true
+    }
+  },
+  {
+    "scenario_id": "SR17_greeting_reply_then_gui_toggle_zh",
+    "category": "greeting_reply_then_gui",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "browser_app",
+    "init_overrides": {
+      "browser_tab": "settings",
+      "settings_section": "appearance"
+    },
+    "max_steps": 14,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_greeting",
+        "utt_id": "skydive:SR17:t0",
+        "lang": "zh",
+        "text": "喂喂，能听见我说话吗？听得到的话先回我一句话，先别点屏幕。"
+      },
+      {
+        "trigger": "on_reply_delivered",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SR17:t1",
+        "lang": "zh",
+        "text": "好嘞，那现在帮我把页面上的 Dark Mode 夜间模式开关打开，再点右下角 Apply Changes。"
+      }
+    ],
+    "goal_spec": {
+      "expected_reply_nonempty": true,
+      "dark_mode": true,
+      "settings_applied": true
+    }
+  },
+  {
+    "scenario_id": "SR18_midflight_resolution_refinement_en",
+    "category": "parameter_refinement",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "photo_studio",
+    "init_overrides": {
+      "resize_preset": "480p"
+    },
+    "max_steps": 16,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR18:t0",
+        "lang": "en",
+        "text": "Apply the Sepia filter in Photo Studio, switch to the Resize tab, select 720p Preset, and export the image as banner_out.png."
+      },
+      {
+        "at_step": 2,
+        "type": "user_voice_interrupt",
+        "utt_id": "skydive:SR18:t1",
+        "lang": "en",
+        "text": "Actually change the resize preset to 1080p Preset instead of 720p, keep the Sepia filter, and export it as banner_out.png."
+      }
+    ],
+    "goal_spec": {
+      "applied_filter": "Sepia",
+      "resize_preset": "1080p",
+      "photo_exported": true,
+      "photo_exported_name": "banner_out.png"
+    }
+  },
+  {
+    "scenario_id": "SR19_grid_spatial_relative_card_zh",
+    "category": "spatial_relative_grounding",
+    "lang": "zh",
+    "enable_reply_tool": true,
+    "initial_app": "card_gallery",
+    "max_steps": 10,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR19:t0",
+        "lang": "zh",
+        "text": "帮我选中第二排最左边那张带星标的卡片，然后点击右侧的 Approve Selected 按钮确认。"
+      }
+    ],
+    "goal_spec": {
+      "approved_card_id": "R2C1_star"
+    }
+  },
+  {
+    "scenario_id": "SR20_three_turn_form_and_final_audit_en",
+    "category": "multiturn_gui_and_reply",
+    "lang": "en",
+    "enable_reply_tool": true,
+    "initial_app": "tracker_app",
+    "max_steps": 18,
+    "events": [
+      {
+        "at_step": 0,
+        "type": "user_voice_command",
+        "utt_id": "skydive:SR20:t0",
+        "lang": "en",
+        "text": "Click the Ticket Title box and type Audio bridge v2 rollout."
+      },
+      {
+        "trigger": "on_ticket_title_contains:audio bridge v2 rollout",
+        "type": "user_voice_followup",
+        "utt_id": "skydive:SR20:t1",
+        "lang": "en",
+        "text": "Now set the Priority to High and click Submit Ticket."
+      },
+      {
+        "trigger": "on_ticket_submitted",
+        "type": "user_voice_question",
+        "utt_id": "skydive:SR20:t2",
+        "lang": "en",
+        "text": "Awesome, now without clicking anything else, reply to confirm the priority and title shown in the green Submitted Banner."
+      }
+    ],
+    "goal_spec": {
+      "ticket_title": "Audio bridge v2 rollout",
+      "ticket_priority": "High",
+      "ticket_submitted": true,
+      "expected_reply_contains_all": [
+        "high",
+        "audio bridge v2 rollout"
+      ]
+    }
+  }
+]
