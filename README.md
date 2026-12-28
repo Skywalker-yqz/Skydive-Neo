@@ -22,12 +22,15 @@
 </p>
 
 <p align="center">
-  <a href="#windows"><img src="https://img.shields.io/badge/Windows-367ab5?style=flat-square" alt="Windows" /></a>
-  <a href="#macos"><img src="https://img.shields.io/badge/macOS-30363d?style=flat-square" alt="macOS" /></a>
+  <a href="#windows"><img src="docs/assets/skydive-neo/badge-windows.svg" alt="Windows" /></a>
+  <a href="#macos"><img src="docs/assets/skydive-neo/badge-macos.svg" alt="macOS" /></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/PyTorch-548c38?style=flat-square" alt="PyTorch" /></a>
   <a href="#inference"><img src="https://img.shields.io/badge/CUDA%2012.8-367ab5?style=flat-square" alt="CUDA 12.8" /></a>
   <a href="#architectures"><img src="https://img.shields.io/badge/TP%202%20%C2%B7%204%20%C2%B7%208-7050ad?style=flat-square" alt="TP 2 · 4 · 8" /></a>
-  <a href="#highlights"><img src="https://img.shields.io/badge/Open--source%20alternative%20to-OpenAI%20Skydive-16756d?style=flat-square&amp;labelColor=444c56" alt="Open-source alternative to OpenAI Skydive" /></a>
+</p>
+
+<p align="center">
+  <a href="#highlights"><img src="docs/assets/skydive-neo/badge-openai-skydive.svg" alt="Open-source alternative to OpenAI Skydive" /></a>
 </p>
 
 <p align="center"><a href="#demo">Demo</a> · <a href="#architectures">OSS&nbsp;vs.&nbsp;Internal</a> · <a href="#quick-start">Quick&nbsp;Start</a> · <a href="#windows">Windows</a> · <a href="#macos">macOS</a> · <a href="#training">Training</a> · <a href="#evaluation">Evaluation</a> · <a href="#citation">Citation</a></p>

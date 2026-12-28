@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="20" viewBox="0 0 77 20" role="img" aria-label="Windows">
+  <title>Windows</title>
+  <g shape-rendering="crispEdges">
+    <rect x="0" width="77" height="20" fill="#367ab5"/>
+  </g>
+  <path fill="#fff" fill-rule="evenodd" d="M10.3309 4.1963L4.6 4.9576L4.6 9.7096L10.3309 9.7096L10.3309 4.1963ZM4.6 15.077L10.3309 15.8753L10.3309 10.2892L4.6 10.2892L4.6 15.077ZM10.9834 10.3621L10.9834 15.9112L18.6003 17L18.6003 10.3621L10.9834 10.3621ZM18.6003 3L11.0205 4.0876L11.0205 9.7096L18.6003 9.7096L18.6003 3Z"/>
+  <g fill="#fff" text-anchor="start" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="220" y="140" textLength="490" transform="scale(.1)">Windows</text>
+  </g>
+</svg>
