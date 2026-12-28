@@ -143,6 +143,7 @@ python3.12 -m venv "$HOME/.venvs/skydive-hub"
 "$HOME/.venvs/skydive-hub/bin/python" -m pip install huggingface_hub
 export PATH="$HOME/.venvs/skydive-hub/bin:$PATH"
 hf download --help
+hf cache verify --help
 ```
 
 在当前终端下载文件。服务端使用单独的锁定依赖环境。
@@ -154,10 +155,10 @@ hf download --help
 ```bash
 export SKYDIVE_MODEL="$PWD/../Model"
 hf download Skywalker0410/Skydive-Neo --include "oss/*" --local-dir "$SKYDIVE_MODEL"
-python3.12 verify.py --model-dir "$SKYDIVE_MODEL" --arch oss
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 ```
 
-保留权重目录里的 `oss/manifest.json`。首次加载前请完整校验哈希，后续可用 `--quick` 跳过 Safetensors 数据区哈希。
+**按需下载后的校验。** `hf cache verify` 校验已下载文件。使用 `--include` 时，其他组件未下载的提示属于正常情况。遇到校验值不符请先重新下载对应文件，再执行服务端或 Mac 的 `--check` 检查所需文件和依赖。离线指南中的 `verify.py` 要求每个待校验组件都带有配套的 `manifest.json`，当前 Hub 下载包不含这些清单。
 
 <details>
 <summary>🧪 可选的 Linux CPU 预检</summary>
@@ -226,7 +227,7 @@ python serve.py --arch oss --tp 2 --quant hybrid --host 127.0.0.1 --port 18710
 
 ### 🟣 Skydive-Neo-Internal · 需独立授权声学权重
 
-将公开的 `internal/` 目录与已获授权的 15B 声学权重配套使用。`verify.py --arch internal` 仅校验公开部分。`serve.py --arch internal --check` 还会检查 `SKYDIVE_PRIVATE_AUDIO` 中配套的 AuT、适配器、36 层声学主干和提示映射。若没有这套声学包，请[部署 OSS](#oss)。
+将公开的 `internal/` 目录与已获授权的 15B 声学权重配套使用。Hub 仅校验公开部分。`serve.py --arch internal --check` 还会检查 `SKYDIVE_PRIVATE_AUDIO` 中配套的 AuT、适配器、36 层声学主干和提示映射。若没有这套声学包，请[部署 OSS](#oss)。
 
 <details>
 <summary>🔧 下载公开部分并以 TP8 启动 Internal</summary>
@@ -237,7 +238,7 @@ python serve.py --arch oss --tp 2 --quant hybrid --host 127.0.0.1 --port 18710
 export SKYDIVE_MODEL="$PWD/../Model"
 export SKYDIVE_PRIVATE_AUDIO=/path/to/authorized/audio
 hf download Skywalker0410/Skydive-Neo --include "internal/*" --local-dir "$SKYDIVE_MODEL"
-python3.12 verify.py --model-dir "$SKYDIVE_MODEL" --arch internal
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 python3.12 -m venv "$HOME/.venvs/skydive-linux-cuda"
 source "$HOME/.venvs/skydive-linux-cuda/bin/activate"
 python env/install.py linux-cuda
@@ -339,7 +340,7 @@ xcrun swift --version
 python3 --version
 export SKYDIVE_MODEL="$PWD/../Model"
 hf download Skywalker0410/Skydive-Neo --include "desktop/*" --local-dir "$SKYDIVE_MODEL"
-python3 verify.py --model-dir "$SKYDIVE_MODEL" --arch desktop
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 python3 desktop/runtime.py --target "macos-$(uname -m)"
 bash desktop/macos/scripts/bundle.sh --model-dir "$SKYDIVE_MODEL" --check
 ```

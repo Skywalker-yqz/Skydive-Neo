@@ -143,6 +143,7 @@ python3.12 -m venv "$HOME/.venvs/skydive-hub"
 "$HOME/.venvs/skydive-hub/bin/python" -m pip install huggingface_hub
 export PATH="$HOME/.venvs/skydive-hub/bin:$PATH"
 hf download --help
+hf cache verify --help
 ```
 
 Use this shell for the download. Keep the server's pinned Python environment separate.
@@ -154,10 +155,10 @@ Use this shell for the download. Keep the server's pinned Python environment sep
 ```bash
 export SKYDIVE_MODEL="$PWD/../Model"
 hf download Skywalker0410/Skydive-Neo --include "oss/*" --local-dir "$SKYDIVE_MODEL"
-python3.12 verify.py --model-dir "$SKYDIVE_MODEL" --arch oss
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 ```
 
-Keep `oss/manifest.json` with the weights. Check the full hashes before loading the model. On later checks, `--quick` skips the Safetensors payload hashes.
+**Checking a partial download.** `hf cache verify` checks the files you downloaded. Warnings about other components are expected when you use `--include`. Resolve any checksum mismatch, then run the `--check` step for your server or Mac to catch missing dependencies and files. The `verify.py` commands in the offline guides require a matching `manifest.json` in each selected component. The Hub downloads above omit those manifests.
 
 <details>
 <summary>🧪 Optional CPU preflight on Linux</summary>
@@ -226,7 +227,7 @@ The last command starts the server. Use `--print-command` to inspect the worker 
 
 ### 🟣 Skydive-Neo-Internal · Authorized audio required
 
-Use the public `internal/` directory together with an authorized 15B audio bundle. `verify.py --arch internal` checks only the public subset. `serve.py --arch internal --check` also needs the matching private bundle in `SKYDIVE_PRIVATE_AUDIO`, including the AuT, adapter, 36-layer acoustic trunk and prompt mapping. If this bundle is unavailable, [run OSS](#oss).
+Use the public `internal/` directory together with an authorized 15B audio bundle. The Hub checksum check covers only the public files. `serve.py --arch internal --check` also needs the matching private bundle in `SKYDIVE_PRIVATE_AUDIO`, including the AuT, adapter, 36-layer acoustic trunk and prompt mapping. If this bundle is unavailable, [run OSS](#oss).
 
 <details>
 <summary>🔧 Download the public subset and start Internal on TP8</summary>
@@ -237,7 +238,7 @@ Use a separate shell with the `hf` CLI and CUDA toolkit on `PATH`. Replace the a
 export SKYDIVE_MODEL="$PWD/../Model"
 export SKYDIVE_PRIVATE_AUDIO=/path/to/authorized/audio
 hf download Skywalker0410/Skydive-Neo --include "internal/*" --local-dir "$SKYDIVE_MODEL"
-python3.12 verify.py --model-dir "$SKYDIVE_MODEL" --arch internal
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 python3.12 -m venv "$HOME/.venvs/skydive-linux-cuda"
 source "$HOME/.venvs/skydive-linux-cuda/bin/activate"
 python env/install.py linux-cuda
@@ -339,7 +340,7 @@ xcrun swift --version
 python3 --version
 export SKYDIVE_MODEL="$PWD/../Model"
 hf download Skywalker0410/Skydive-Neo --include "desktop/*" --local-dir "$SKYDIVE_MODEL"
-python3 verify.py --model-dir "$SKYDIVE_MODEL" --arch desktop
+hf cache verify Skywalker0410/Skydive-Neo --local-dir "$SKYDIVE_MODEL"
 python3 desktop/runtime.py --target "macos-$(uname -m)"
 bash desktop/macos/scripts/bundle.sh --model-dir "$SKYDIVE_MODEL" --check
 ```
